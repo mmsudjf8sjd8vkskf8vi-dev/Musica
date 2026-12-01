@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Música</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #ffffff;
+      margin: 0;
+      padding: 16px;
+    }
+    h1 { font-size: 20px; margin-bottom: 12px; }
+    .box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #1e1e1e;
+      color: #fff;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #1db954;
+      color: #000;
+      font-weight: bold;
+    }
+    .track {
+      background: #1e1e1e;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    audio { width: 100%; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Mi Música</h1>
+  <div class="box">
+    <input id="titleInput" type="text" placeholder="Nombre de la canción" />
+    <input id="urlInput" type="url" placeholder="Enlace directo de audio (.mp3, etc.)" />
+    <button id="addBtn">Agregar</button>
+  </div>
+  <div id="list"></div>
+  <audio id="player" controls></audio>
+
+  <script>
+    const player = document.getElementById("player");
+    const titleInput = document.getElementById("titleInput");
+    const urlInput = document.getElementById("urlInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("list");
+
+    let tracks = JSON.parse(localStorage.getItem("tracks") || "[]");
+
+    function render() {
+      list.innerHTML = "";
+      tracks.forEach((t, idx) => {
+        const div = document.createElement("div");
+        div.className = "track";
+        div.innerHTML = `<span>${t.title}</span><button onclick="playTrack(${idx})">Reproducir</button>`;
+        list.appendChild(div);
+      });
+    }
+
+    window.playTrack = function(idx) {
+      player.src = tracks[idx].url;
+      player.play();
+    };
+
+    addBtn.addEventListener("click", () => {
+      const title = titleInput.value.trim();
+      const url = urlInput.value.trim();
+      if (!title || !url) return;
+      tracks.push({ title, url });
+      localStorage.setItem("tracks", JSON.stringify(tracks));
+      titleInput.value = "";
+      urlInput.value = "";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
