@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Música</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #0f0f14;
+      color: #f4f4f5;
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .card {
+      background: #18181f;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+      font-size: 1rem;
+    }
+    input { background: #09090b; color: #fff; }
+    button {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #27272a;
+    }
+    .track:last-child { border-bottom: none; }
+    .track button { width: auto; margin-top: 0; padding: 8px 14px; }
+  </style>
+</head>
+<body>
+  <h1>Mi Música</h1>
+
+  <div class="card">
+    <input id="titleInput" type="text" placeholder="Nombre de la canción" />
+    <input id="urlInput" type="url" placeholder="Enlace directo de audio (.mp3 / stream)" />
+    <button id="addBtn">Agregar a la lista</button>
+  </div>
+
+  <div class="card">
+    <audio id="player" controls style="width: 100%;"></audio>
+  </div>
+
+  <div class="card" id="playlist"></div>
+
+  <script>
+    const STORAGE_KEY = "mi_musica_tracks_v1";
+    const player = document.getElementById("player");
+    const titleInput = document.getElementById("titleInput");
+    const urlInput = document.getElementById("urlInput");
+    const addBtn = document.getElementById("addBtn");
+    const playlistEl = document.getElementById("playlist");
+
+    let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function saveTracks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
+    }
+
+    function render() {
+      playlistEl.innerHTML = "";
+      if (tracks.length === 0) {
+        playlistEl.innerHTML = "<p>No hay canciones agregadas todavía.</p>";
+        return;
+      }
+      tracks.forEach((track, idx) => {
+        const row = document.createElement("div");
+        row.className = "track";
+
+        const label = document.createElement("span");
+        label.textContent = track.title || ("Pista " + (idx + 1));
+
+        const playBtn = document.createElement("button");
+        playBtn.textContent = "Reproducir";
+        playBtn.onclick = () => {
+          player.src = track.url;
+          player.play();
+        };
+
+        row.appendChild(label);
+        row.appendChild(playBtn);
+        playlistEl.appendChild(row);
+      });
+    }
+
+    addBtn.onclick = () => {
+      const title = titleInput.value.trim();
+      const url = urlInput.value.trim();
+      if (!url) return;
+      tracks.push({ title: title || url, url });
+      saveTracks();
+      render();
+      titleInput.value = "";
+      urlInput.value = "";
+    };
+
+    render();
+  </script>
+</body>
+</html>
